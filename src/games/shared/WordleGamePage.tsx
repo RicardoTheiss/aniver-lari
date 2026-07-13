@@ -54,40 +54,42 @@ export function WordleGamePage({ stageId, content }: WordleGamePageProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-8 py-8 px-4 min-h-svh">
-      <div className="text-center">
-        <h1 className="font-display text-3xl text-ink">{content.title}</h1>
-        <p className="text-ink-muted text-sm mt-1">{content.description}</p>
-      </div>
+      <div className="flex flex-col items-center gap-8 py-8 px-4 min-h-svh">
+        <div className="text-center">
+          <h1 className="font-display text-3xl text-ink">{content.title}</h1>
+          <p className="text-ink-muted text-sm mt-1">{content.description}</p>
+        </div>
 
-      <WordleBoardsLayout
-        boards={game.boards}
-        currentInput={game.currentInput}
-        maxAttempts={game.maxAttempts}
-        wordLength={game.wordLength}
-        shakeSignal={game.shakeSignal}
-        justRevealedRowIndex={game.lastRevealedRowIndex}
-      />
-
-      <div className="flex-1" />
-
-      <Keyboard
-        keyboardState={game.keyboardState}
-        onKeyPress={game.typeLetter}
-        onEnter={game.submitGuess}
-        onBackspace={game.deleteLetter}
-        disabled={game.isGameOver}
-      />
-
-      {game.overallOutcome !== "playing" && (
-        <GameOutcomeOverlay
-          visible={showOutcome}
-          outcome={game.overallOutcome}
-          onRetry={handleRetry}
-          onContinue={handleContinue}
-          continueLabel={next ? `Continuar → ${next.label}` : "Continuar"}
+        <WordleBoardsLayout
+            boards={game.boards}
+            currentLetters={game.currentLetters}
+            maxAttempts={game.maxAttempts}
+            wordLength={game.wordLength}
+            shakeSignal={game.shakeSignal}
+            justRevealedRowIndex={game.lastRevealedRowIndex}
+            activeIndex={game.activeIndex}
+            onTileClick={game.setActiveIndex}
         />
-      )}
-    </div>
+
+        <div className="flex-1" />
+
+        <Keyboard
+            keyboardState={game.keyboardState}
+            onKeyPress={game.typeLetter}
+            onEnter={game.submitGuess}
+            onBackspace={game.deleteLetter}
+            disabled={game.isGameOver}
+        />
+
+        {game.overallOutcome !== "playing" && (
+            <GameOutcomeOverlay
+                visible={showOutcome}
+                outcome={game.overallOutcome}
+                onRetry={handleRetry}
+                onContinue={handleContinue}
+                continueLabel={next ? `Continuar → ${next.label}` : "Continuar"}
+            />
+        )}
+      </div>
   );
 }

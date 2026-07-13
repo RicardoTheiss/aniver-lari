@@ -22,14 +22,14 @@ interface ExpressoPhraseRoundProps {
  * de frase é só trocar a `key`, o que reseta todo o estado de graça.
  */
 export function ExpressoPhraseRound({
-  config,
-  title,
-  description,
-  phraseNumber,
-  totalPhrases,
-  continueLabel,
-  onSolved,
-}: ExpressoPhraseRoundProps) {
+                                      config,
+                                      title,
+                                      description,
+                                      phraseNumber,
+                                      totalPhrases,
+                                      continueLabel,
+                                      onSolved,
+                                    }: ExpressoPhraseRoundProps) {
   const game = useExpressoGame(config);
   const [showOutcome, setShowOutcome] = useState(false);
 
@@ -52,59 +52,61 @@ export function ExpressoPhraseRound({
   }
 
   return (
-    <div className="flex flex-col items-center gap-6 py-8 px-4 min-h-svh">
-      <div className="text-center">
+      <div className="flex flex-col items-center gap-6 py-8 px-4 min-h-svh">
+        <div className="text-center">
         <span className="font-mono text-xs uppercase tracking-widest text-ink-faint">
           frase {phraseNumber} de {totalPhrases}
         </span>
-        <h1 className="font-display text-3xl text-ink mt-1">{title}</h1>
-        <p className="text-ink-muted text-sm mt-1">{description}</p>
-      </div>
+          <h1 className="font-display text-3xl text-ink mt-1">{title}</h1>
+          <p className="text-ink-muted text-sm mt-1">{description}</p>
+        </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-xs text-ink-muted">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-xs text-ink-muted">
         <span className="flex items-center gap-1.5">
           <span className="size-3 rounded-sm bg-correct" /> posição certa
         </span>
-        <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5">
           <span className="size-3 rounded-sm bg-present" /> mesma palavra
         </span>
-        <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5">
           <span className="size-3 rounded-sm bg-wrong-word" /> outra palavra
         </span>
-      </div>
+        </div>
 
-      <div className="overflow-y-auto flex-1 flex items-center py-2">
-        <ExpressoBoard
-          guesses={game.guesses}
-          currentInput={game.currentInput}
-          wordLengths={game.wordLengths}
-          shakeSignal={game.shakeSignal}
-          justRevealedRowIndex={game.lastRevealedRowIndex}
-          isGameOver={game.isGameOver}
+        <div className="overflow-y-auto flex-1 flex items-center py-2">
+          <ExpressoBoard
+              guesses={game.guesses}
+              currentLetters={game.currentLetters}
+              wordLengths={game.wordLengths}
+              shakeSignal={game.shakeSignal}
+              justRevealedRowIndex={game.lastRevealedRowIndex}
+              isGameOver={game.isGameOver}
+              activeIndex={game.activeIndex}
+              onTileClick={game.setActiveIndex}
+          />
+        </div>
+
+        <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">
+          tentativas: {game.attemptsUsed}
+        </p>
+
+        <Keyboard
+            keyboardState={game.keyboardState}
+            onKeyPress={game.typeLetter}
+            onEnter={game.submitGuess}
+            onBackspace={game.deleteLetter}
+            disabled={game.isGameOver}
         />
+
+        {game.overallOutcome !== "playing" && (
+            <GameOutcomeOverlay
+                visible={showOutcome}
+                outcome={game.overallOutcome}
+                onRetry={handleRetry}
+                onContinue={onSolved}
+                continueLabel={continueLabel}
+            />
+        )}
       </div>
-
-      <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">
-        tentativas: {game.attemptsUsed}
-      </p>
-
-      <Keyboard
-        keyboardState={game.keyboardState}
-        onKeyPress={game.typeLetter}
-        onEnter={game.submitGuess}
-        onBackspace={game.deleteLetter}
-        disabled={game.isGameOver}
-      />
-
-      {game.overallOutcome !== "playing" && (
-        <GameOutcomeOverlay
-          visible={showOutcome}
-          outcome={game.overallOutcome}
-          onRetry={handleRetry}
-          onContinue={onSolved}
-          continueLabel={continueLabel}
-        />
-      )}
-    </div>
   );
 }
